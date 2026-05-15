@@ -10,10 +10,13 @@ import {
   Star,
 } from "lucide-react";
 
+import { useNavigate } from "react-router-dom";
+
 export default function Dashboard() {
   const [stats, setStats] = useState<any>({});
   const [students, setStudents] = useState<any[]>([]);
   const [activities, setActivities] = useState<any[]>([]);
+  const navigate = useNavigate();
 
   useEffect(() => {
     setStats({
@@ -63,65 +66,6 @@ export default function Dashboard() {
 
   return (
     <div className="flex min-h-screen bg-[#f6f4ff]">
-
-      {/* SIDEBAR */}
-      <div className="w-[250px] bg-white px-6 py-6 flex flex-col justify-between border-r">
-
-        {/* TOP */}
-        <div>
-          {/* LOGO */}
-          <div className="mb-6 flex items-center gap-2">
-            <img src="/logo.png" className="w-8 h-8" />
-            <div>
-              <h1 className="text-lg font-bold text-indigo-600">Braviq</h1>
-              <p className="text-xs text-gray-400">Trainer Portal</p>
-            </div>
-          </div>
-
-          {/* NAV */}
-          <div className="space-y-2">
-            <NavItem icon={<LayoutDashboard size={18} />} active text="Dashboard" />
-            <NavItem icon={<ClipboardList size={18} />} text="Tasks" />
-            <NavItem icon={<Users size={18} />} text="Student List" />
-            <NavItem icon={<BookOpen size={18} />} text="Curriculum" />
-            <NavItem icon={<BarChart2 size={18} />} text="Performance" />
-          </div>
-        </div>
-
-        {/* BOTTOM */}
-        <div className="space-y-4">
-
-          {/* USER */}
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-indigo-500 text-white flex items-center justify-center font-semibold">
-              AK
-            </div>
-
-            <div>
-              <p className="text-sm font-medium">Arjun</p>
-              <p className="text-xs text-gray-400">HR Interview Specialist</p>
-
-              <div className="flex items-center gap-1 text-xs text-yellow-500 mt-1">
-                <Star size={14} fill="currentColor" />
-                4.8
-              </div>
-            </div>
-          </div>
-
-          {/* HELP */}
-          <div className="flex items-center gap-2 text-gray-500 text-sm cursor-pointer hover:text-indigo-600">
-            <HelpCircle size={16} />
-            Help Center
-          </div>
-
-          {/* LOGOUT */}
-          <div className="flex items-center gap-2 text-gray-500 text-sm cursor-pointer hover:text-red-500">
-            <LogOut size={16} />
-            Logout
-          </div>
-
-        </div>
-      </div>
 
       {/* MAIN */}
       <div className="flex-1 p-8">
