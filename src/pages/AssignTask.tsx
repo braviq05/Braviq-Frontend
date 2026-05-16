@@ -20,7 +20,7 @@ export default function AssignTasks() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f6f4ff] flex flex-col p-8">
+    <div className="min-h-full flex flex-col p-4 lg:p-8">
 
       {/* BREADCRUMB */}
       <div className="text-xs text-gray-500 mb-6">
