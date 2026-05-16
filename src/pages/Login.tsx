@@ -15,7 +15,7 @@ export default function Login() {
     <div className="min-h-screen flex flex-col md:flex-row">
 
       {/* LEFT SECTION */}
-      <div className="w-full md:w-[40%] relative bg-gradient-to-br from-purple-600 via-indigo-600 to-purple-400 flex items-center justify-center py-10 md:py-0">
+      <div className="w-full md:w-[40%] relative bg-linear-to-br from-purple-600 via-indigo-600 to-purple-400 flex items-center justify-center py-10 md:py-0">
 
         <div className="text-white text-center px-6 md:px-10">
 
@@ -24,7 +24,7 @@ export default function Login() {
             <img
               src={LoginRight}
               alt="design"
-              className="w-[200px] md:w-[300px]  shadow-2xl"
+              className="w-50 md:w-75  shadow-2xl"
             />
           </div>
 
@@ -32,7 +32,7 @@ export default function Login() {
             Master Your Craft
           </h1>
 
-          <p className="text-sm text-white/80 leading-relaxed max-w-[260px] mx-auto">
+          <p className="text-sm text-white/80 leading-relaxed max-w-65 mx-auto">
             Join the elite community of trainers driving educational excellence.
           </p>
         </div>
@@ -41,7 +41,7 @@ export default function Login() {
       {/* RIGHT SECTION */}
       <div className="w-full md:w-[60%] flex items-center justify-center bg-[#efe9ff] py-10 md:py-0">
 
-        <div className="w-full max-w-[490px] px-6 md:px-0">
+        <div className="w-full max-w-122.5 px-6 md:px-0">
 
           <h2 className="text-2xl md:text-3xl font-bold text-gray-900">
             Welcome back
