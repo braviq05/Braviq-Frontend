@@ -1,268 +1,285 @@
-import { useEffect, useState } from "react";
-import {
-  LayoutDashboard,
-  ClipboardList,
-  Users,
-  BookOpen,
-  BarChart2,
-  HelpCircle,
-  LogOut,
-  Star,
-} from "lucide-react";
+import { Users } from "lucide-react"
+import { CheckCircle, AlertTriangle, XCircle } from "lucide-react";
 
-export default function Dashboard() {
-  const [stats, setStats] = useState<any>({});
-  const [students, setStudents] = useState<any[]>([]);
-  const [activities, setActivities] = useState<any[]>([]);
 
-  useEffect(() => {
-    setStats({
-      students: 38,
-      ready: 24,
-      review: 6,
-      rating: 4.8,
-    });
+const students = [
+  {
+    name: "Rahul Kumar",
+    college: "NSHM DURGAPUR",
+    percent: 92,
+    status: "READY",
+    avatar: "https://randomuser.me/api/portraits/men/32.jpg",
+  },
+  {
+    name: "Priya Singh",
+    college: "NSHM DURGAPUR",
+    percent: 75,
+    status: "NEEDS WORK",
+    avatar: "https://randomuser.me/api/portraits/women/44.jpg",
+  },
+  {
+    name: "Amit Patel",
+    college: "BC ROY",
+    percent: 42,
+    status: "AT RISK",
+    avatar: "https://randomuser.me/api/portraits/men/45.jpg",
+  },
+  {
+    name: "Sneha Reddy",
+    college: "NHIT",
+    percent: 88,
+    status: "READY",
+    avatar: "https://randomuser.me/api/portraits/women/68.jpg",
+  },
+  {
+    name: "Vikram Rao",
+    college: "NSHM DURGAPUR",
+    percent: 65,
+    status: "NEEDS WORK",
+    avatar: null,
+    initials: "VR",
+  },
+];
 
-    setStudents([
-      {
-        name: "Rahul Kumar",
-        institute: "NSHM DURGAPUR",
-        progress: 92,
-        status: "READY",
-        avatar: "https://i.pravatar.cc/100?img=1",
-      },
-      {
-        name: "Priya Singh",
-        institute: "NSHM DURGAPUR",
-        progress: 75,
-        status: "NEEDS WORK",
-        avatar: "https://i.pravatar.cc/100?img=2",
-      },
-      {
-        name: "Amit Patel",
-        institute: "BC ROY",
-        progress: 42,
-        status: "AT RISK",
-        avatar: "https://i.pravatar.cc/100?img=3",
-      },
-      {
-        name: "Sneha Reddy",
-        institute: "KIIT",
-        progress: 88,
-        status: "READY",
-        avatar: "https://i.pravatar.cc/100?img=4",
-      },
-    ]);
+const statusConfig: any = {
+  READY: {
+    label: "READY",
+    icon: CheckCircle,
+    className: "bg-green-100 text-green-700 border border-green-200",
+    iconClass: "text-green-600",
+    barClass: "bg-blue-600",
+  },
+  "NEEDS WORK": {
+    label: "NEEDS WORK",
+    icon: AlertTriangle,
+    className: "bg-blue-100 text-blue-700 border border-blue-200",
+    iconClass: "text-blue-500",
+    barClass: "bg-blue-600",
+  },
+  "AT RISK": {
+    label: "AT RISK",
+    icon: XCircle,
+    className: "bg-red-100 text-red-600 border border-red-200",
+    iconClass: "text-red-500",
+    barClass: "bg-red-500",
+  },
+};
 
-    setActivities([
-      { text: "Rahul completed mock interview", time: "10 min ago", color: "bg-blue-500" },
-      { text: "Priya uploaded case study", time: "45 min ago", color: "bg-green-500" },
-      { text: "3 students missed deadline", time: "2 hours ago", color: "bg-red-500" },
-    ]);
-  }, []);
+const activities = [
+  {
+    id: 1,
+    dot: "bg-blue-500",
+    text: <><span className="font-semibold text-gray-900">Rahul Kumar</span> completed the HR Mock Interview round with a score of 8.5.</>,
+    time: "10 minutes ago",
+  },
+  {
+    id: 2,
+    dot: "bg-green-500",
+    text: <><span className="font-semibold text-gray-900">Priya Singh</span> uploaded the 'Conflict Management' case study for review.</>,
+    time: "45 minutes ago",
+  },
+  {
+    id: 3,
+    dot: "bg-red-500",
+    text: <><span className="font-semibold text-gray-900">3 students</span> missed the deadline for 'Self Introduction Video' task.</>,
+    time: "2 hours ago",
+  },
+  {
+    id: 4,
+    dot: "bg-yellow-400",
+    text: <>New batch <span className="font-semibold text-gray-900">RCIT-2026</span> has been assigned to your trainer profile.</>,
+    time: "4 hours ago",
+  },
+  {
+    id: 5,
+    dot: "bg-blue-400",
+    text: <><span className="font-semibold text-gray-900">Sneha Patel</span> gave you a 5-star rating for the 'Resume Workshop'.</>,
+    time: "Yesterday",
+  },
+];
 
+function Dashboard() {
   return (
-    <div className="flex min-h-screen bg-[#f6f4ff]">
+    <section className="w-full">
+      <div className=" mb-[38px] flex items-center justify-between">
+        <p><h1 className="font-medium text-[21px]">Good Morning, Arjun</h1><h2 className="text-[14px] font-medium text-gray-500">Next class start at 2:00pm, <span className="text-red-400">30:23 min left</span> </h2></p>
 
-      {/* SIDEBAR */}
-      <div className="w-[250px] bg-white px-6 py-6 flex flex-col justify-between border-r">
-
-        {/* TOP */}
         <div>
-          {/* LOGO */}
-          <div className="mb-6 flex items-center gap-2">
-            <img src="/logo.png" className="w-8 h-8" />
-            <div>
-              <h1 className="text-lg font-bold text-indigo-600">Braviq</h1>
-              <p className="text-xs text-gray-400">Trainer Portal</p>
-            </div>
-          </div>
-
-          {/* NAV */}
-          <div className="space-y-2">
-            <NavItem icon={<LayoutDashboard size={18} />} active text="Dashboard" />
-            <NavItem icon={<ClipboardList size={18} />} text="Tasks" />
-            <NavItem icon={<Users size={18} />} text="Student List" />
-            <NavItem icon={<BookOpen size={18} />} text="Curriculum" />
-            <NavItem icon={<BarChart2 size={18} />} text="Performance" />
-          </div>
-        </div>
-
-        {/* BOTTOM */}
-        <div className="space-y-4">
-
-          {/* USER */}
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-indigo-500 text-white flex items-center justify-center font-semibold">
-              AK
-            </div>
-
-            <div>
-              <p className="text-sm font-medium">Arjun</p>
-              <p className="text-xs text-gray-400">HR Interview Specialist</p>
-
-              <div className="flex items-center gap-1 text-xs text-yellow-500 mt-1">
-                <Star size={14} fill="currentColor" />
-                4.8
-              </div>
-            </div>
-          </div>
-
-          {/* HELP */}
-          <div className="flex items-center gap-2 text-gray-500 text-sm cursor-pointer hover:text-indigo-600">
-            <HelpCircle size={16} />
-            Help Center
-          </div>
-
-          {/* LOGOUT */}
-          <div className="flex items-center gap-2 text-gray-500 text-sm cursor-pointer hover:text-red-500">
-            <LogOut size={16} />
-            Logout
-          </div>
-
+          <button className="bg-linear-to-r from-[#5C45F9] to-[#8454D6] h-[46px] w-[158px] rounded-[8px] text-white font-semibold text-[15px] cursor-pointer">Assign New Task</button>
         </div>
       </div>
 
-      {/* MAIN */}
-      <div className="flex-1 p-8">
+      <div className="w-full flex gap-[24px] mb-[38px]">
+        <div className="h-25.25 bg-white/20 w-58  overflow-hidden flex rounded-xl border-b-4 border-blue-500 shadow-md ">
+          <div className="h-full w-[40%] flex items-center justify-center">
+            <div className="h-12 w-12 rounded-xl bg-blue-200 flex items-center justify-center"><Users width={20} height={20} /></div>
+          </div>
+          <div className="h-full w-[60%] flex  justify-center flex-col gap-">
+            <p className="font-semibold text-gray-500">Total Student</p>
+            <p className="text-[24px] font-bold">38</p>
+          </div>
+        </div>
 
-        {/* HEADER */}
-        <div className="flex justify-between items-center">
-          <div>
-            <h2 className="text-xl font-semibold">Good morning, Arjun</h2>
-            <p className="text-sm text-gray-500">
-              You have 3 pending task assignments today
-            </p>
+        <div className="h-25.25 bg-white/20 w-58  overflow-hidden flex rounded-xl border-b-4 border-green-500 shadow-md ">
+          <div className="h-full w-[40%] flex items-center justify-center">
+            <div className="h-12 w-12 rounded-xl bg-green-200 flex items-center justify-center"><Users width={20} height={20} /></div>
+          </div>
+          <div className="h-full w-[60%] flex  justify-center flex-col gap-">
+            <p className="font-semibold text-gray-500">Total Student</p>
+            <p className="text-[24px] font-bold">38</p>
+          </div>
+        </div>
+
+        <div className="h-25.25 bg-white/20 w-58  overflow-hidden flex rounded-xl border-b-4 border-pink-500 shadow-md ">
+          <div className="h-full w-[40%] flex items-center justify-center">
+            <div className="h-12 w-12 rounded-xl bg-pink-200 flex items-center justify-center"><Users width={20} height={20} /></div>
+          </div>
+          <div className="h-full w-[60%] flex  justify-center flex-col gap-">
+            <p className="font-semibold text-gray-500">Total Student</p>
+            <p className="text-[24px] font-bold">38</p>
+          </div>
+        </div>
+
+        <div className="h-25.25 bg-white/20 w-58  overflow-hidden flex rounded-xl border-b-4 border-orange-500 shadow-md ">
+          <div className="h-full w-[40%] flex items-center justify-center">
+            <div className="h-12 w-12 rounded-xl bg-orange-200 flex items-center justify-center"><Users width={20} height={20} /></div>
+          </div>
+          <div className="h-full w-[60%] flex  justify-center flex-col gap-">
+            <p className="font-semibold text-gray-500">Total Student</p>
+            <p className="text-[24px] font-bold">38</p>
+          </div>
+        </div>
+
+        <div className="h-25.25 bg-white/20 w-58  overflow-hidden flex rounded-xl border-b-4 border-purple-500 shadow-md ">
+          <div className="h-full w-[40%] flex items-center justify-center">
+            <div className="h-12 w-12 rounded-xl bg-purple-200 flex items-center justify-center"><Users width={20} height={20} /></div>
+          </div>
+          <div className="h-full w-[60%] flex  justify-center flex-col gap-">
+            <p className="font-semibold text-gray-500">Total Student</p>
+            <p className="text-[24px] font-bold">38</p>
+          </div>
+        </div>
+
+      </div>
+
+
+      <div className="w-full flex gap-3">
+
+        <div className="rounded-2xl p-5 w-[60%] shadow-md border border-gray-300">
+
+          {/* Header */}
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-bold tracking-widest text-indigo-950 uppercase">
+              Student Readiness Overview
+            </span>
+            <span className="text-xs font-bold text-blue-600 cursor-pointer hover:underline">
+              View All
+            </span>
           </div>
 
-          <button className="bg-indigo-500 text-white px-5 py-2 rounded-lg shadow">
-            Assign New Tasks
-          </button>
-        </div>
+          {/* Divider */}
+          <div className="h-px bg-indigo-200 mb-1" />
 
-        {/* STATS */}
-        <div className="grid grid-cols-4 gap-4 mt-6">
-          <Stat title="Total Students" value={stats.students} color="border-indigo-500" />
-          <Stat title="Interview Ready" value={stats.ready} color="border-green-400" />
-          <Stat title="Pending Review" value={stats.review} color="border-purple-500" />
-          <Stat title="Avg. Rating" value={stats.rating} color="border-orange-400" />
-        </div>
+          {/* Rows */}
+          {students.map((s, i) => {
+            const cfg = statusConfig[s.status];
+            const Icon = cfg.icon;
 
-        {/* CONTENT */}
-        <div className="grid grid-cols-3 gap-6 mt-8">
+            return (
+              <div key={i}>
+                <div className="flex items-center gap-3 py-3">
 
-          {/* STUDENTS */}
-          <div className="col-span-2 bg-white rounded-xl p-5 shadow-sm">
-            <div className="flex justify-between mb-4">
-              <h3 className="font-semibold text-gray-700">
-                STUDENT READINESS OVERVIEW
-              </h3>
-              <span className="text-indigo-500 text-sm cursor-pointer">
-                View All
-              </span>
-            </div>
-
-            {students.map((s, i) => (
-              <div key={i} className="mb-6">
-
-                <div className="flex justify-between items-center">
-
-                  {/* LEFT */}
-                  <div className="flex items-center gap-3">
+                  {/* Avatar */}
+                  {s.avatar ? (
                     <img
                       src={s.avatar}
-                      className="w-10 h-10 rounded-full"
+                      alt={s.name}
+                      className="w-10 h-10 rounded-full object-cover shrink-0"
                     />
+                  ) : (
+                    <div className="w-10 h-10 rounded-full bg-indigo-200 flex items-center justify-center shrink-0">
+                      <span className="text-xs font-bold text-indigo-600">
+                        {s.initials}
+                      </span>
+                    </div>
+                  )}
 
-                    <div>
-                      <p className="text-sm font-medium">{s.name}</p>
-                      <p className="text-xs text-gray-400">{s.institute}</p>
+                  {/* Name + College */}
+                  <div className="w-[40%] min-w-0">
+                    <p className="text-sm font-semibold text-indigo-950 truncate">
+                      {s.name}
+                    </p>
+                    <p className="text-[11px] font-medium text-indigo-400 tracking-wide mt-0.5">
+                      {s.college}
+                    </p>
+                  </div>
+
+                  {/* Progress bar */}
+                  <div className="w-[30%] shrink-0">
+                    <p className="text-xs font-semibold text-indigo-700 mb-1">
+                      {s.percent}%
+                    </p>
+                    <div className="h-1.5 rounded-full bg-indigo-200 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${cfg.barClass}`}
+                        style={{ width: `${s.percent}%` }}
+                      />
                     </div>
                   </div>
 
-                  {/* STATUS */}
-                  <span
-                    className={`text-xs px-3 py-1 rounded-full font-medium ${
-                      s.status === "READY"
-                        ? "bg-green-100 text-green-600"
-                        : s.status === "AT RISK"
-                        ? "bg-red-100 text-red-600"
-                        : "bg-blue-100 text-blue-600"
-                    }`}
-                  >
-                    {s.status}
-                  </span>
+                  {/* Status badge */}
+                  <div className="w-[30%] flex justify-end">
+                    <div
+                      className={`shrink-0 w-fit flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold ${cfg.className}`}
+                    >
+                      <Icon size={11} className={cfg.iconClass} />
+                      {cfg.label}
+                    </div>
+                  </div>
                 </div>
 
-                {/* PROGRESS */}
-                <div className="mt-3">
-                  <div className="flex justify-between text-xs text-gray-500 mb-1">
-                    <span>Progress</span>
-                    <span>{s.progress}%</span>
-                  </div>
+                {/* Row divider — skip after last */}
+                {i < students.length - 1 && (
+                  <div className="h-px bg-indigo-100" />
+                )}
+              </div>
+            );
+          })}
+        </div>
 
-                  <div className="w-full bg-gray-200 h-2 rounded-full">
-                    <div
-                      className={`h-2 rounded-full ${
-                        s.status === "AT RISK"
-                          ? "bg-red-400"
-                          : s.status === "READY"
-                          ? "bg-green-400"
-                          : "bg-blue-400"
-                      }`}
-                      style={{ width: `${s.progress}%` }}
-                    />
-                  </div>
+        <div className="bg-white rounded-2xl p-5 w-[40%] shadow-md h-full border border-gray-200 flex flex-col">
+
+          {/* Header */}
+          <h2 className="text-xs font-bold tracking-widest text-gray-900 uppercase mb-4">
+            Recent Activity
+          </h2>
+
+          {/* List */}
+          <div className="flex flex-col gap-5 flex-1">
+            {activities.map((item) => (
+              <div key={item.id} className="flex gap-3 items-start">
+                <span className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${item.dot}`} />
+                <div>
+                  <p className="text-sm text-gray-700 leading-snug">{item.text}</p>
+                  <p className="text-xs text-gray-400 mt-1">{item.time}</p>
                 </div>
               </div>
             ))}
           </div>
 
-          {/* ACTIVITY */}
-          <div className="bg-white rounded-xl p-5 shadow-sm">
-            <h3 className="font-semibold mb-4">RECENT ACTIVITY</h3>
-
-            {activities.map((a, i) => (
-              <div key={i} className="flex gap-3 mb-4">
-                <div className={`w-2 h-2 mt-2 rounded-full ${a.color}`} />
-                <div>
-                  <p className="text-sm">{a.text}</p>
-                  <p className="text-xs text-gray-400">{a.time}</p>
-                </div>
-              </div>
-            ))}
-
-            <p className="text-indigo-500 text-sm mt-4 cursor-pointer">
+          {/* Footer */}
+          <div className="mt-6 text-center border-t border-gray-100 pt-4">
+            <span className="text-sm font-bold text-blue-600 cursor-pointer hover:underline">
               View Full Log
-            </p>
+            </span>
           </div>
 
         </div>
+
       </div>
-    </div>
-  );
+
+    </section>
+  )
 }
 
-function NavItem({ icon, text, active = false }: any) {
-  return (
-    <div
-      className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer ${
-        active
-          ? "bg-indigo-100 text-indigo-600 font-medium"
-          : "text-gray-500 hover:bg-gray-100"
-      }`}
-    >
-      {icon}
-      {text}
-    </div>
-  );
-}
-
-function Stat({ title, value, color }: any) {
-  return (
-    <div className={`bg-white p-4 rounded-xl border-b-4 ${color} shadow-sm`}>
-      <p className="text-sm text-gray-500">{title}</p>
-      <h2 className="text-xl font-semibold mt-1">{value}</h2>
-    </div>
-  );
-}
+export default Dashboard
