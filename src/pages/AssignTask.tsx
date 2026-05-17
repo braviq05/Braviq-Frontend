@@ -1,154 +1,189 @@
-import { useState } from "react";
-import { Sparkles } from "lucide-react";
+'use client';
 
-export default function AssignTasks() {
-  const [step, setStep] = useState(1);
-  const [topic, setTopic] = useState("");
-  const [difficulty, setDifficulty] = useState("Medium");
-  const [tasks, setTasks] = useState(5);
+import React, { useState } from 'react';
+import { ChevronDown, Sparkles, X } from 'lucide-react';
 
-  const [groups, setGroups] = useState([
-    { name: "NSHM Bca group", selected: true },
-    { name: "B.C ROY B-Tech group", selected: true },
-    { name: "MBA Analytics group", selected: false },
-  ]);
+interface AssignTaskProps {
+  onGenerateTasks?: () => void;
+}
 
-  const toggleGroup = (index: number) => {
-    const updated = [...groups];
-    updated[index].selected = !updated[index].selected;
-    setGroups(updated);
+const AssignTask: React.FC<AssignTaskProps> = ({ onGenerateTasks }) => {
+  const [topicName, setTopicName] = useState('');
+  const [difficulty, setDifficulty] = useState<'Easy' | 'Medium' | 'Hard'>('Medium');
+  const [numTasks, setNumTasks] = useState<3 | 5 | 7 | 10>(5);
+  const [selectedGroups, setSelectedGroups] = useState<string[]>(['NSHM Bca group', 'B.C ROY B-Tech group']);
+
+  const difficultyOptions: Array<'Easy' | 'Medium' | 'Hard'> = ['Easy', 'Medium', 'Hard'];
+  const taskOptions = [3, 5, 7, 10] as const;
+
+  const handleRemoveGroup = (group: string) => {
+    setSelectedGroups(selectedGroups.filter(g => g !== group));
+  };
+
+  const handleGenerateTasks = () => {
+    if (onGenerateTasks) {
+      onGenerateTasks();
+    }
   };
 
   return (
-    <div className="min-h-screen bg-[#f6f4ff] flex flex-col p-8">
-
-      {/* BREADCRUMB */}
-      <div className="text-xs text-gray-500 mb-6">
-        DASHBOARD <span className="mx-1">›</span>
-        <span className="text-indigo-600 font-medium">ASSIGN TASKS</span>
+    <div className="min-h-screen bg-gradient-to-br from-[#f5f3ff] via-[#faf8ff] to-[#f0ecff]">
+      {/* Header Breadcrumb */}
+      <div className="pt-8 px-8">
+        <div className="text-sm font-medium text-[#6366f1]">
+          DASHBOARD <span className="mx-2">›</span> ASSIGN TASKS
+        </div>
       </div>
 
-      {/* STEPPER */}
-      <div className="flex justify-center items-center gap-10 mb-10">
-        {[1, 2, 3].map((s) => (
-          <div key={s} className="flex items-center gap-10">
-            <Step
-              number={s}
-              label={s === 1 ? "Topic" : s === 2 ? "Review" : "Confirm"}
-              active={step === s}
-              onClick={() => setStep(s)}
-            />
-            {s !== 3 && <div className="w-16 h-[2px] bg-gray-300" />}
-          </div>
-        ))}
-      </div>
-
-      {/* CARD */}
-      <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-sm p-8">
-
-        {/* HEADER */}
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center">
-            <Sparkles className="text-indigo-600" size={18} />
-          </div>
-
-          <div>
-            <h2 className="text-lg font-semibold">
-              Assign Tasks to Students
-            </h2>
-            <p className="text-sm text-gray-500">
-              Define AI-generated assignment parameters
-            </p>
-          </div>
-        </div>
-
-        {/* TOPIC */}
-        <p className="pb-2">Topic name</p>
-        <input
-          value={topic}
-          onChange={(e) => setTopic(e.target.value)}
-          placeholder="e.g. Advanced Trigonometry Applications"
-          className="w-full border p-3 rounded-lg mb-4 outline-none focus:ring-2 focus:ring-indigo-400"
-        />
-
-        {/* DIFFICULTY */}
-        <p className="pb-2">Difficulty level</p>
-        <div className="flex gap-3 mb-4">
-          {["Easy", "Medium", "Hard"].map((d) => (
-            <button
-              key={d}
-              onClick={() => setDifficulty(d)}
-              className={`px-4 py-2 border rounded-lg transition ${
-                difficulty === d
-                  ? "bg-indigo-600 text-white border-indigo-600"
-                  : "hover:bg-gray-50"
-              }`}
-            >
-              {d}
-            </button>
+      {/* Main Content */}
+      <div className="max-w-4xl mx-auto px-8 py-12">
+        {/* Progress Steps */}
+        <div className="flex justify-between items-center mb-16">
+          {[
+            { number: 1, label: 'Topic', active: true },
+            { number: 2, label: 'Review', active: false },
+            { number: 3, label: 'Confirm', active: false },
+          ].map((step) => (
+            <div key={step.number} className="flex flex-col items-center">
+              <div
+                className={`w-16 h-16 rounded-full flex items-center justify-center font-bold text-lg mb-3 transition-all duration-300 ${
+                  step.active
+                    ? 'bg-[#4f46e5] text-white shadow-lg shadow-indigo-400/50'
+                    : 'bg-[#e0e7ff] text-[#a5b4fc]'
+                }`}
+              >
+                {step.number}
+              </div>
+              <span className={`text-sm font-medium ${step.active ? 'text-[#4f46e5]' : 'text-gray-400'}`}>
+                {step.label}
+              </span>
+            </div>
           ))}
         </div>
 
-        {/* TASK COUNT */}
-        <p className="pb-2">Number of task</p>
-        <div className="flex gap-3 mb-4">
-          {[3, 5, 7, 10].map((n) => (
-            <button
-              key={n}
-              onClick={() => setTasks(n)}
-              className={`w-10 h-10 rounded-full border flex items-center justify-center transition ${
-                tasks === n
-                  ? "bg-indigo-600 text-white border-indigo-600"
-                  : "hover:bg-gray-50"
-              }`}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
+        {/* Card Container */}
+        <div className="bg-white rounded-2xl shadow-xl shadow-indigo-100/40 p-10">
+          {/* Card Header */}
+          <div className="flex items-start gap-4 mb-10">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#4f46e5] to-[#6366f1] flex items-center justify-center flex-shrink-0">
+              <Sparkles className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">Assign Tasks to Students</h1>
+              <p className="text-gray-600 text-base mt-2">
+                Define the parameters for AI-generated assignments.
+              </p>
+            </div>
+          </div>
 
-        {/* GROUPS */}
-        <p className="pb-2">Assign to</p>
-        <div className="flex flex-wrap gap-2 border p-2 rounded-lg mb-6">
-          {groups.map((g, i) => (
-            <button
-              key={g.name}
-              onClick={() => toggleGroup(i)}
-              className={`px-3 py-1 rounded-full text-sm border transition ${
-                g.selected
-                  ? "bg-indigo-100 text-indigo-700 border-indigo-200"
-                  : "text-gray-500"
-              }`}
-            >
-              {g.name}
-            </button>
-          ))}
-        </div>
+          {/* Form Section */}
+          <div className="space-y-8">
+            {/* Topic Name Input */}
+            <div>
+              <label className="block text-sm font-semibold text-gray-800 mb-3">Topic Name</label>
+              <input
+                type="text"
+                placeholder="e.g. Advanced Trigonometry Applications"
+                value={topicName}
+                onChange={(e) => setTopicName(e.target.value)}
+                className="w-full px-5 py-4 border-2 border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/20 transition-all duration-300"
+              />
+            </div>
 
-        {/* BUTTON */}
-        <button className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-3 rounded-xl hover:opacity-95 transition flex items-center justify-center gap-2">
-          Generate Tasks with AI
-          <span>→</span>
-        </button>
+            {/* Difficulty Level */}
+            <div>
+              <label className="block text-sm font-semibold text-gray-800 mb-3">Difficulty Level</label>
+              <div className="grid grid-cols-3 gap-4">
+                {difficultyOptions.map((level) => (
+                  <button
+                    key={level}
+                    onClick={() => setDifficulty(level)}
+                    className={`py-3 px-4 rounded-xl font-semibold transition-all duration-300 border-2 ${
+                      difficulty === level
+                        ? 'bg-[#4f46e5] text-white border-[#4f46e5] shadow-lg shadow-indigo-400/30'
+                        : 'bg-white text-gray-700 border-gray-200 hover:border-gray-300'
+                    }`}
+                  >
+                    {level === 'Medium' && difficulty === level && (
+                      <span className="inline-block mr-2">✓</span>
+                    )}
+                    {level}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Number of Tasks */}
+            <div>
+              <label className="block text-sm font-semibold text-gray-800 mb-3">Number of Tasks</label>
+              <div className="flex gap-3">
+                {taskOptions.map((num) => (
+                  <button
+                    key={num}
+                    onClick={() => setNumTasks(num as 3 | 5 | 7 | 10)}
+                    className={`w-14 h-14 rounded-full font-bold text-sm transition-all duration-300 border-2 flex items-center justify-center ${
+                      numTasks === num
+                        ? 'bg-[#4f46e5] text-white border-[#4f46e5] shadow-lg shadow-indigo-400/30'
+                        : 'bg-white text-gray-700 border-gray-200 hover:border-gray-300'
+                    }`}
+                  >
+                    {num}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Assign To Groups */}
+            <div>
+              <label className="block text-sm font-semibold text-gray-800 mb-3">Assign To</label>
+              <div className="relative">
+                <div className="flex flex-wrap gap-2 p-3 border-2 border-gray-200 rounded-xl bg-white focus-within:border-[#4f46e5] focus-within:ring-2 focus-within:ring-[#4f46e5]/20 transition-all duration-300">
+                  {selectedGroups.map((group) => (
+                    <div
+                      key={group}
+                      className="flex items-center gap-2 bg-gradient-to-r from-[#f3e8ff] to-[#ede9fe] px-3 py-1.5 rounded-lg"
+                    >
+                      <span className="text-sm font-medium text-[#4f46e5]">{group}</span>
+                      <button
+                        onClick={() => handleRemoveGroup(group)}
+                        className="text-[#6366f1] hover:text-[#4f46e5] transition-colors"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                  <input
+                    type="text"
+                    placeholder="Add more groups..."
+                    className="flex-1 outline-none text-gray-900 placeholder-gray-400 min-w-max"
+                  />
+                  <button className="text-gray-400 hover:text-gray-600 transition-colors ml-auto">
+                    <ChevronDown className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Generate Button */}
+          <button
+            onClick={handleGenerateTasks}
+            className="w-full mt-10 bg-gradient-to-r from-[#4f46e5] to-[#6366f1] text-white py-4 px-6 rounded-xl font-bold text-lg shadow-lg shadow-indigo-400/40 hover:shadow-xl hover:shadow-indigo-400/50 hover:from-[#4338ca] hover:to-[#5558d3] transition-all duration-300 flex items-center justify-center gap-2 group"
+          >
+            Generate Tasks with AI
+            <svg
+              className="w-5 h-5 group-hover:translate-x-1 transition-transform"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
   );
-}
+};
 
-/* STEP COMPONENT */
-function Step({ number, label, active, onClick }: any) {
-  return (
-    <div onClick={onClick} className="flex flex-col items-center cursor-pointer">
-      <div
-        className={`w-10 h-10 rounded-full flex items-center justify-center transition ${
-          active ? "bg-indigo-600 text-white" : "bg-gray-200"
-        }`}
-      >
-        {number}
-      </div>
-      <p className={`text-sm mt-1 ${active ? "text-indigo-600" : "text-gray-400"}`}>
-        {label}
-      </p>
-    </div>
-  );
-}
+export default AssignTask;
