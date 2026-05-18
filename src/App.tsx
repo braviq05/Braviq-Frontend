@@ -19,7 +19,7 @@ function App() {
           {/* ALL Dashboard pages inside layout */}
         <Route element={<MainLayout />} >
         <Route path ="/dashboard" element ={<Dashboard/> } />
-        <Route path ="assign-task" element={<AssignTasks/>} />
+        <Route path ="/assign-task" element={<AssignTasks/>} />
        </Route>
       
       </Routes>

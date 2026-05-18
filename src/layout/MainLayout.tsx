@@ -16,10 +16,13 @@ export default function MainLayout() {
   const isActive =(path:string)=>location.pathname===path;
 
   return (
-    <div className="flex min-h-screen bg-[#f6f4ff]">
+    <div className="relative flex h-screen overflow-hidden bg-linear-to-r from-indigo-100 via-indigo-50 to-white text-slate-900">
+      <div className="z-0 pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -top-[24vw] -left-[22vw] h-[70vw] w-[70vw] rounded-full bg-indigo-50 opacity-60 blur-3xl" />
+      </div>
 
       {/* SIDEBAR */}
-      <div className="w-[250px] bg-white px-6 py-6 flex flex-col justify-between border-r">
+      <div className="z-10 w-[250px] bg-white px-6 py-6 flex flex-col justify-between border-r border-slate-200">
 
         <div>
 
@@ -91,8 +94,10 @@ export default function MainLayout() {
       </div>
 
       {/* MAIN CONTENT */}
-      <div className="flex-1 p-8">
-        <Outlet />
+      <div className="z-10 flex-1 p-8 flex flex-col min-h-0">
+        <div className="flex-1 min-h-0 overflow-y-auto">
+          <Outlet />
+        </div>
       </div>
 
     </div>

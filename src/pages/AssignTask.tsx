@@ -27,12 +27,12 @@ const AssignTask: React.FC<AssignTaskProps> = ({ onGenerateTasks }) => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#f5f3ff] via-[#faf8ff] to-[#f0ecff]">
-      {/* Header Breadcrumb */}
-      <div className="pt-8 px-8">
-        <div className="text-sm font-medium text-[#6366f1]">
-          DASHBOARD <span className="mx-2">›</span> ASSIGN TASKS
-        </div>
+    <div className="min-h-full flex flex-col p-4 lg:p-8">
+
+      {/* BREADCRUMB */}
+      <div className="text-xs text-gray-500 mb-6">
+        DASHBOARD <span className="mx-1">›</span>
+        <span className="text-indigo-600 font-medium">ASSIGN TASKS</span>
       </div>
 
       {/* Main Content */}
