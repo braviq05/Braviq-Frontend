@@ -1,13 +1,50 @@
-import { Plus, Clock, CheckCircle2, ArrowRight } from "lucide-react";
-import { useState } from "react";
+import { Plus, Clock, CheckCircle2, Calendar, Send, Sparkles } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
 
 export default function ReviewTask() {
-  const [students, setStudents] = useState({
-    nshm: false,
-    bcroy: false,
-  });
+  const containerRef = useRef<HTMLDivElement>(null);
 
-  const tasks = [
+  // Parent scroll and background correction logic
+  useEffect(() => {
+    if (!containerRef.current) return;
+
+    // Dynamically access MainLayout wrappers relative to where ReviewTask mounts
+    const parent = containerRef.current.parentElement as HTMLElement;
+    const grandparent = parent?.parentElement as HTMLElement;
+
+    // Hide any background blur decorators from MainLayout to keep color solid
+    const blurDecorator = document.querySelector(".z-0.pointer-events-none") as HTMLElement;
+
+    if (parent) {
+      parent.style.overflow = "hidden";
+      parent.style.backgroundColor = "#F8F9FF";
+      parent.style.height = "100%";
+    }
+    if (grandparent) {
+      grandparent.style.backgroundColor = "#F8F9FF";
+    }
+    if (blurDecorator) {
+      blurDecorator.style.display = "none";
+    }
+
+    return () => {
+      // Cleanup styles on unmount
+      if (parent) {
+        parent.style.overflow = "";
+        parent.style.backgroundColor = "";
+        parent.style.height = "";
+      }
+      if (grandparent) {
+        grandparent.style.backgroundColor = "";
+      }
+      if (blurDecorator) {
+        blurDecorator.style.display = "";
+      }
+    };
+  }, []);
+
+  // Demo tasks state (matches Figma and handles "+ Add Task" dynamically)
+  const [tasks, setTasks] = useState([
     {
       id: "01",
       title: "Advanced Market Analysis Pitch",
@@ -32,274 +69,303 @@ export default function ReviewTask() {
       description:
         "Record a short summary of your biggest achievement this week and one area where you need more training…",
     },
-  ];
+  ]);
+
+  // Dynamic group items (Sums to exactly 40 students)
+  const [groups, setGroups] = useState([
+    {
+      id: "nshm",
+      name: "NSHM",
+      subName: "Bca group",
+      count: 16,
+      avatarChar: "N",
+    },
+    {
+      id: "bcroy",
+      name: "B.C ROY",
+      subName: "B-Tech group",
+      count: 24,
+      avatarChar: "B",
+    },
+  ]);
+
+  const [instructions, setInstructions] = useState("");
+
+  // Calculate dynamic totals
+  const totalStudents = groups.reduce((acc, g) => acc + g.count, 0);
 
   const getTypeColor = (type: string) => {
-    if (type === "Speaking") return "bg-indigo-100 text-indigo-600";
-    if (type === "Written") return "bg-teal-100 text-teal-600";
-    return "bg-gray-100 text-gray-600";
+    if (type === "Speaking") return "bg-indigo-50 text-indigo-600 border border-indigo-100";
+    if (type === "Written") return "bg-emerald-50 text-emerald-600 border border-emerald-100";
+    return "bg-slate-50 text-slate-600 border border-slate-150";
+  };
+
+  // Helper to dynamically add tasks to test list scrolling
+  const handleAddTask = () => {
+    const newId = String(tasks.length + 1).padStart(2, "0");
+    const taskTitles = [
+      "Product Value Proposition Presentation",
+      "Drafting Client Onboarding Instructions",
+      "Executive Summary Review",
+      "Q3 Performance Retrospective"
+    ];
+    const taskTypes = ["Speaking", "Written"];
+    const taskDurations = ["20m", "15m", "30m", "12m"];
+    const taskDescriptions = [
+      "Deliver a clear articulation of how our cloud infrastructure platform scales for Enterprise workloads...",
+      "Draft a step-by-step email instruction guide for onboarding new team members onto the central registry...",
+      "Record a 3-minute synthesis highlighting key project blockers and recommendations for Q4 operations...",
+      "Summarize the major achievements and lessons learned from the previous sprint cycles with your group..."
+    ];
+
+    const randomIndex = Math.floor(Math.random() * taskTitles.length);
+    const newTask = {
+      id: newId,
+      title: taskTitles[randomIndex],
+      type: taskTypes[Math.floor(Math.random() * taskTypes.length)],
+      duration: taskDurations[randomIndex],
+      description: taskDescriptions[randomIndex],
+    };
+    setTasks([...tasks, newTask]);
   };
 
   return (
-    <div className="w-full flex flex-col h-screen overflow-hidden">
-      {/* HEADER - Fixed at top */}
-      <div className="flex-shrink-0 bg-[#EEF4FF]  p-4 md:p-8 pb-4 md:pb-6">
-        {/* Mobile Header */}
-        <div className="md:hidden mb-4">
-          <div className="flex items-center justify-between mb-2">
-            <div>
-              <h1 className="text-2xl font-bold text-slate-900">
-                Review & Finalize Tasks
-              </h1>
-            </div>
-          </div>
-          <div className="text-xs text-slate-500 overflow-x-auto whitespace-nowrap">
+    <div 
+      ref={containerRef}
+      className="w-full h-full flex flex-col min-h-0 bg-[#F8F9FF] select-none text-slate-900 antialiased"
+    >
+      {/* Inline styles for custom thin themed scrollbars */}
+      <style>{`
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 5px;
+          height: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: #E0E7FF;
+          border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: #C7D2FE;
+        }
+        .custom-scrollbar {
+          scrollbar-width: thin;
+          scrollbar-color: #E0E7FF transparent;
+        }
+      `}</style>
+
+      {/* HEADER SECTION - Blends with background color */}
+      <div className="flex-shrink-0 pb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        {/* Breadcrumbs and Title */}
+        <div>
+          <div className="mb-2 flex items-center gap-1.5 text-[10px] md:text-xs font-bold tracking-widest text-slate-400">
             <span>DASHBOARD</span>
-            <span className="mx-1">›</span>
+            <span>›</span>
             <span>ASSIGN TASKS</span>
-            <span className="mx-1">›</span>
-            <span className="font-semibold text-indigo-600">REVIEW TASKS</span>
+            <span>›</span>
+            <span className="font-extrabold text-indigo-600">REVIEW TASKS</span>
           </div>
+          <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Review & Finalize Tasks
+          </h1>
         </div>
 
-        {/* Desktop Header */}
-        <div className="hidden md:block">
-          <div className="mb-2 flex items-center justify-between">
-            <div>
-              <div className="mb-2 flex items-center gap-2 text-sm text-slate-500">
-                <span>DASHBOARD</span>
-                <span>›</span>
-                <span>ASSIGN TASKS</span>
-                <span>›</span>
-                <span className="font-semibold text-indigo-600">REVIEW TASKS</span>
-              </div>
-              <h1 className="text-3xl font-bold text-slate-900">
-                Review & Finalize Tasks
-              </h1>
-            </div>
-
-            {/* Buttons - Desktop Inline */}
-            <div className="flex gap-3 ml-4 flex-shrink-0">
-              <button className="flex items-center gap-2 rounded-lg border-2 border-slate-300 bg-slate-100 px-6 py-3 font-semibold text-slate-600 text-sm transition-all hover:bg-slate-200 whitespace-nowrap">
-                <CheckCircle2 size={20} className="text-teal-500 flex-shrink-0" />
-                <span>Select Students</span>
-              </button>
-              <button className="flex items-center gap-2 rounded-lg bg-indigo-600 px-6 py-3 font-semibold text-white text-sm transition-all hover:bg-indigo-700 whitespace-nowrap">
-                <div className="flex items-center justify-center w-5 h-5 bg-white rounded text-indigo-600 text-xs font-bold flex-shrink-0">
-                  2
-                </div>
-                <span>Review Tasks</span>
-              </button>
-            </div>
+        {/* Top Right Stepper Buttons */}
+        <div className="flex items-center gap-2 md:gap-3 flex-shrink-0">
+          {/* Select Students Step pill */}
+          <div className="flex items-center gap-2 rounded-full border border-teal-100 bg-teal-50 px-4 py-2 font-semibold text-teal-800 text-xs md:text-sm shadow-sm transition-all">
+            <CheckCircle2 size={16} className="text-teal-600 flex-shrink-0" />
+            <span>Select Students</span>
           </div>
-        </div>
 
-        {/* Buttons - Mobile */}
-        <div className="flex gap-2 mt-4 md:hidden flex-wrap justify-between">
-          <button className="flex-1 flex items-center justify-center gap-2 rounded-lg border-2 border-slate-300 bg-slate-100 px-3 py-2 font-semibold text-slate-600 text-xs transition-all hover:bg-slate-200">
-            <CheckCircle2 size={16} className="text-teal-500 flex-shrink-0" />
-            <span className="hidden sm:inline">Select Students</span>
-          </button>
-          <button className="flex-1 flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 font-semibold text-white text-xs transition-all hover:bg-indigo-700">
-            <div className="flex items-center justify-center w-4 h-4 bg-white rounded text-indigo-600 text-xs font-bold flex-shrink-0">
+          {/* Connected Stepper Line */}
+          <div className="w-8 md:w-12 h-[2px] bg-slate-200" />
+
+          {/* Review Tasks Step pill */}
+          <div className="flex items-center gap-2 rounded-full bg-indigo-600 px-4 py-2 font-semibold text-white text-xs md:text-sm shadow-sm shadow-indigo-150">
+            <div className="flex items-center justify-center w-5 h-5 bg-white rounded-full text-indigo-600 text-xs font-bold flex-shrink-0">
               2
             </div>
-            <span className="hidden sm:inline">Review</span>
-          </button>
+            <span>Review Tasks</span>
+          </div>
         </div>
       </div>
 
-      {/* MAIN CONTENT - Scrollable */}
-      <div className="flex-1 overflow-y-auto p-4 md:p-8 pt-4 md:pt-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
-          {/* LEFT SECTION - GENERATED TASKS */}
-          <div className="lg:col-span-2 order-2 lg:order-1">
-            <div className="mb-4 md:mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <h2 className="text-xl md:text-2xl font-bold text-slate-900">
-                Generated Tasks{" "}
-                <span className="text-indigo-600">({tasks.length})</span>
-              </h2>
-              <button className="flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-semibold text-sm md:text-base">
-                <Plus size={18} className="md:size-5" />
-                <span>Add Task</span>
-              </button>
-            </div>
+      {/* TWO COLUMN PANEL GRID - Independent scroll containers */}
+      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 pb-4">
+        
+        {/* LEFT COLUMN - Generated Tasks (Scrolls individually) */}
+        <div className="lg:col-span-2 flex flex-col min-h-0 h-full">
+          {/* Header Row */}
+          <div className="flex-shrink-0 flex items-center justify-between mb-4">
+            <h2 className="text-lg md:text-xl font-extrabold text-slate-900 tracking-tight">
+              Generated Tasks{" "}
+              <span className="text-indigo-600 font-extrabold">({tasks.length})</span>
+            </h2>
+            <button 
+              onClick={handleAddTask}
+              className="flex items-center gap-1.5 text-indigo-600 hover:text-indigo-700 font-bold text-sm transition-colors active:scale-95"
+            >
+              <Plus size={16} className="stroke-[2.5]" />
+              <span>Add Task</span>
+            </button>
+          </div>
 
-            {/* TASKS LIST */}
-            <div className="space-y-3 md:space-y-4">
-              {tasks.map((task) => (
-                <div
-                  key={task.id}
-                  className="rounded-lg md:rounded-xl border border-slate-200 bg-white p-4 md:p-6 transition-all hover:shadow-lg hover:border-slate-300"
-                >
-                  <div className="flex flex-col sm:flex-row items-start gap-3 md:gap-4">
-                    {/* TASK NUMBER */}
-                    <div className="flex-shrink-0 h-10 w-10 md:h-12 md:w-12 flex items-center justify-center rounded-lg bg-indigo-100 font-bold text-indigo-600 text-base md:text-lg">
-                      {task.id}
-                    </div>
+          {/* Cards List container */}
+          <div className="flex-1 overflow-y-auto space-y-4 pr-2 custom-scrollbar">
+            {tasks.map((task) => (
+              <div
+                key={task.id}
+                className="rounded-2xl border border-slate-200 bg-white p-5 md:p-6 transition-all hover:shadow-md hover:border-slate-300"
+              >
+                <div className="flex items-start gap-4">
+                  {/* Step ID tag */}
+                  <div className="flex-shrink-0 h-11 w-11 flex items-center justify-center rounded-xl bg-indigo-50 font-extrabold text-indigo-600 text-sm md:text-base border border-indigo-100">
+                    {task.id}
+                  </div>
 
-                    {/* TASK CONTENT + METADATA */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex flex-col sm:flex-row sm:items-start gap-2 md:gap-4 sm:justify-between">
-                        <div className="flex-1 min-w-0">
-                          <h3 className="mb-1 text-base md:text-lg font-semibold text-slate-900 break-words">
-                            {task.title}
-                          </h3>
-                          <p className="text-xs md:text-sm text-slate-600 leading-relaxed">
-                            {task.description}
-                          </p>
-                        </div>
-
-                        {/* TASK METADATA - Inline Right (Speaking & 15m beside each other) */}
-                        <div className="flex items-center gap-2 md:gap-3 flex-shrink-0">
-                          <span
-                            className={`inline-flex items-center rounded-full px-2 md:px-3 py-1 text-xs md:text-sm font-semibold ${getTypeColor(
-                              task.type
-                            )}`}
-                          >
-                            {task.type}
-                          </span>
-                          <div className="flex items-center gap-1 text-xs md:text-sm text-slate-500">
-                            <Clock size={14} className="md:size-4 flex-shrink-0" />
-                            <span>{task.duration}</span>
-                          </div>
+                  {/* Task Content */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                      <h3 className="text-base md:text-[17px] font-semibold text-slate-900 tracking-tight break-words">
+                        {task.title}
+                      </h3>
+                      
+                     
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        <span
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] md:text-xs font-bold ${getTypeColor(
+                            task.type
+                          )}`}
+                        >
+                          {task.type}
+                        </span>
+                        <div className="flex items-center gap-1 text-[10px] md:text-xs text-slate-700 font-semibold">
+                          <Clock size={13} className="flex-shrink-0" />
+                          <span >{task.duration}</span>
                         </div>
                       </div>
                     </div>
+                    <p className="text-xs md:text-sm text-slate-500 font-medium leading-relaxed">
+                      {task.description}
+                    </p>
                   </div>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
+        </div>
 
-          {/* RIGHT SECTION - ASSIGNMENT SUMMARY */}
-          <div className="lg:col-span-1 order-1 lg:order-2">
-            <div className="rounded-lg md:rounded-xl border border-slate-200 bg-[white] p-0 md:p-0 lg:sticky lg:top-0">
-              {/* HEADER WITH BACKGROUND BOX */}
-              <div className="mb-0 md:mb-0 pb-4 md:pb-6 px-4 md:px-6 pt-4 md:pt-6 bg-[#EEF4FF] rounded-t-lg border-b border-slate-200">
-                <h3 className="mb-1 md:mb-2 text-xl md:text-2xl font-bold text-slate-900">
-                  Assignment Summary
-                </h3>
-                <p className="text-xs md:text-sm text-slate-600">
-                  Review recipients and final deadlines
+        {/* RIGHT COLUMN - Assignment Summary & AI Insight (Scrolls individually) */}
+        <div className="lg:col-span-1 flex flex-col min-h-0 h-full overflow-y-auto pr-2 space-y-5 pb-6 custom-scrollbar">
+          
+          {/* Main Card Container */}
+          <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden flex-shrink-0">
+            {/* Header */}
+            <div className="px-6 py-5 border-b border-slate-100 bg-[#3525CD0D]">
+              <h3 className="text-lg font-bold text-slate-900 leading-tight">
+                Assignment Summary
+              </h3>
+              <p className="text-xs text-slate-600 mt-1 font-semibold">
+                Review recipients and final deadlines
+              </p>
+            </div>
+
+            {/* Body */}
+            <div className="p-6 space-y-6">
+              {/* Send To Groups Section */}
+              <div>
+                <h4 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-800">
+                  Send To
+                </h4>
+
+                {/* Overlapping Pills */}
+                <div className="flex flex-wrap gap-2.5">
+                  {groups.map((group) => (
+                    <div
+                      key={group.id}
+                      className="flex items-center gap-2 bg-[#EEF2FF] border border-indigo-100 pl-2.5 pr-4 py-1.5 rounded-full cursor-pointer hover:bg-indigo-100/50 transition-all w-fit"
+                    >
+                      <div className="flex -space-x-1.5 flex-shrink-0">
+                        <div className="h-6 w-6 rounded-full bg-indigo-600 border-2 border-white flex items-center justify-center text-white text-[9px] font-extrabold z-10">
+                          +{group.count}
+                        </div>
+                        <div className="h-6 w-6 rounded-full bg-slate-800 border-2 border-white z-0 flex items-center justify-center text-[9px] font-bold text-white uppercase">
+                          {group.avatarChar}
+                        </div>
+                      </div>
+                      <span className="text-xs font-semibold text-slate-800">
+                        {group.name} <span className="font-extrabold text-slate-950">{group.subName}</span>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <p className="mt-3.5 text-xs text-slate-700 font-medium">
+                  Total: <span className="text-[#3525CD] font-bold">{totalStudents} students</span> will receive these tasks.
                 </p>
               </div>
 
-              {/* REST OF CONTENT */}
-              <div className="p-4 md:p-6">
-                {/* SEND TO SECTION */}
-                <div className="mb-4 md:mb-6">
-                  <h4 className="mb-2 md:mb-3 text-xs font-bold uppercase tracking-wide text-slate-900">
-                    Send To
-                  </h4>
-
-                  {/* GROUP CARDS */}
-                  <div className="space-y-2 md:space-y-3">
-                    {/* NSHM Group */}
-                    <div className=" w-fit flex items-center gap-2 md:gap-3 rounded-xl border border-slate-200 bg-[#EEF4FF] pl-3 pr-3 py-2 cursor-pointer hover:bg-slate-100 transition-colors">
-                      
-                       
-                      
-                      <div className="flex items-center gap-2 min-w-0  ">
-                        <div className="flex -space-x-2 flex-shrink-0">
-                          <div className="h-5 w-5 md:h-6 md:w-6 rounded-full bg-indigo-500 border-2 border-white flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-                            +5
-                          </div>
-                          <div className="h-5 w-5 md:h-6 md:w-6 rounded-full bg-indigo-400 border-2 border-white flex-shrink-0"></div>
-                        </div>
-                        <span className="text-xs md:text-sm  text-slate-900 truncate">
-                          NSHM{" "} <span className="text-slate-900 font-bold">Bca group</span>
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* B.CROY Group */}
-                    <div className="w-fit flex items-center gap-2 md:gap-3 rounded-xl border border-slate-200 bg-[#EEF4FF]  pl-3 pr-3 py-2 cursor-pointer hover:bg-slate-100 transition-colors">
-                      
-                      
-                      
-                      <div className="flex items-center gap-2 min-w-0 ">
-                        <div className="flex -space-x-2 flex-shrink-0">
-                          <div className="h-5 w-5 md:h-6 md:w-6 rounded-full bg-indigo-500 border-2 border-white flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-                            +3
-                          </div>
-                          <div className="h-5 w-5 md:h-6 md:w-6 rounded-full bg-indigo-400 border-2 border-white flex-shrink-0"></div>
-                        </div>
-                        <span className="text-xs md:text-sm  text-slate-900 truncate">
-                          B.CROY <span className="text-slate-900 font-bold">B-Tech group</span>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <p className="mt-3 md:mt-4 text-xs text-slate-600">
-                    Total: 40 students will receive these tasks.
-                  </p>
+              {/* Due Date Section */}
+              <div>
+                <h4 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                  Due Date
+                </h4>
+                <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/20 px-4 py-3.5">
+                  <Calendar size={16} className="text-indigo-600 flex-shrink-0" />
+                  <span className="text-xs md:text-sm font-bold text-slate-800">
+                    Friday, Oct 27, 2026 - 5:00 PM
+                  </span>
                 </div>
+              </div>
 
-                
+              {/* General Instructions Input */}
+              <div>
+                <h4 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-800">
+                  General Instructions
+                </h4>
+                <textarea
+                  value={instructions}
+                  onChange={(e) => setInstructions(e.target.value)}
+                  placeholder="Add a personal note for your students regarding these tasks..."
+                  className="w-full rounded-xl border border-slate-200 bg-[#F8F9FF] px-4 py-3.5 text-xs md:text-sm text-slate-700 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-all resize-none"
+                  rows={4}
+                />
+              </div>
 
-                {/* DUE DATE SECTION */}
-                <div className="mb-4 md:mb-6">
-                  <h4 className="mb-2 md:mb-3 text-xs font-bold uppercase tracking-wide text-slate-900">
-                    Due Date
-                  </h4>
-                  <div className="flex items-center gap-2 rounded-lg border border-slate-300 bg-[#F8F9FF] px-3 md:px-4 py-2 md:py-3">
-                    <span className="text-lg md:text-xl flex-shrink-0">📅</span>
-                    <span className="text-xs md:text-sm font-semibold text-slate-900 break-words">
-                      Friday, Oct 27, 2026 - 5:00 PM
-                    </span>
-                  </div>
-                </div>
+              {/* Action Buttons */}
+              <div className="space-y-2.5 pt-2">
+                <button className="w-full flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-4 font-bold text-white text-sm transition-all hover:bg-indigo-700 active:scale-[0.98] shadow-md shadow-indigo-150">
+                  <span className="whitespace-nowrap">Send Tasks to {totalStudents} Students</span>
+                  <Send size={15} className="stroke-[2.5]" />
+                </button>
 
-     
-
-                {/* GENERAL INSTRUCTIONS */}
-                <div className="mb-4 md:mb-6">
-                  <h4 className="mb-2 md:mb-3 text-xs font-bold uppercase tracking-wide text-slate-900">
-                    General Instructions
-                  </h4>
-                  <textarea
-                    placeholder="Add a personal note for your students regarding these tasks..."
-                    className="w-full rounded-lg border border-slate-300 bg-[#F8F9FF] px-3 md:px-4 py-2 md:py-3 text-xs md:text-sm text-slate-700 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100 resize-none"
-                    rows={3}
-                  />
-                </div>
-
-               
-
-                {/* BUTTONS */}
-                <div className="space-y-2 md:space-y-3">
-                  <button className="w-full flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 md:px-6 py-4 md:py-4 font-semibold text-white text-xs md:text-base transition-all hover:bg-indigo-700 active:scale-95">
-                    <span className="hidden sm:inline">Send Tasks to 40 Students</span>
-                    <span className="sm:hidden">Send Tasks</span>
-                    <ArrowRight size={16} className="md:size-5" />
-                  </button>
-
-                  <button className="w-full rounded-lg border-2 border-indigo-600 px-4 md:px-6 py-4 md:py-4 font-semibold text-indigo-600 text-xs md:text-base transition-all hover:bg-indigo-50 active:scale-95">
-                    Back to Student Selection
-                  </button>
-                </div>
-
-                {/* AI INSIGHT */}
-                <div className="mt-4 md:mt-6 rounded-lg border border-indigo-200 bg-indigo-50 p-3 md:p-4">
-                  <div className="flex items-start gap-2 md:gap-3">
-                    <span className="text-lg md:text-xl flex-shrink-0">✨</span>
-                    <div className="min-w-0">
-                      <h5 className="mb-1 font-semibold text-indigo-900 text-sm md:text-base">
-                        AI Insight
-                      </h5>
-                      <p className="text-xs text-indigo-800 leading-relaxed">
-                        These tasks are optimized for intermediate speakers. Consider adding one "Written" task
-                        for the Sales team to balance their workload.
-                      </p>
-                    </div>
-                  </div>
-                </div>
+                <button className="w-full rounded-xl border-2 border-indigo-600 bg-white px-5 py-4 font-bold text-indigo-600 text-sm transition-all hover:bg-indigo-50 active:scale-[0.98]">
+                  Back to Student Selection
+                </button>
               </div>
             </div>
           </div>
+
+          {/* Standalone AI Insight Card */}
+          <div className="rounded-2xl border border-indigo-100 bg-[#EEF2FF] p-6 shadow-sm flex items-start gap-4 flex-shrink-0 scale-[1.03] -mt-3">            <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-indigo-600 shadow-sm flex-shrink-0">
+              <Sparkles size={16} fill="currentColor" className="text-indigo-500" />
+            </div>
+            <div className="min-w-0">
+              <h5 className="font-bold text-indigo-950 text-sm leading-none mb-1.5">
+                AI Insight
+              </h5>
+              <p className="text-[11px] md:text-xs text-slate-700 leading-relaxed font-semibold whitespace-pre-wrap">
+                These tasks are optimized for intermediate speakers. Consider adding one "Written" task
+                for the Sales team to balance their workload.
+              </p>
+            </div>
+          </div>
+          
         </div>
+
       </div>
     </div>
   );
